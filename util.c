@@ -1982,23 +1982,25 @@ void print_uhr_info(struct nlattr *nl_iftype)
 void print_eht_capability(const uint8_t *ie, int len, const uint8_t *he_cap,
 			  bool from_ap)
 {
-	const void *mac_cap, *phy_cap, *mcs_set, *he_phy_cap;
+	__u8 mac_cap[2] = { 0 };
+	__u32 phy_cap[3] = { 0 };
+	__u8 mcs_set[19] = { 0 };	/* up to 30 bytes minus the 11 fixed ones */
+	__u16 he_phy_cap[6] = { 0 };
 	int mcs_len;
-	int i = 0;
 
-	mac_cap = &ie[i];
-	i += 2;
+	memcpy(mac_cap, ie, sizeof(mac_cap));
+	memcpy(phy_cap, &ie[2], 9);
 
-	phy_cap = &ie[i];
-	i += 9;
+	mcs_len = len - 11;
+	if (mcs_len > (int)sizeof(mcs_set))
+		mcs_len = sizeof(mcs_set);
+	memcpy(mcs_set, &ie[11], mcs_len);
 
-	mcs_set = &ie[i];
-	mcs_len = len - i;
-
-	he_phy_cap = &he_cap[6];
+	if (he_cap)
+		memcpy(&((__u8 *)he_phy_cap)[1], &he_cap[6], 11);
 
 	__print_eht_capa(NL80211_BAND_6GHZ, mac_cap, phy_cap, mcs_set, mcs_len,
-			 NULL, 0, he_phy_cap - 1, from_ap, false);
+			 NULL, 0, he_phy_cap, from_ap, false);
 }
 
 void print_he_capability(const uint8_t *ie, int len)

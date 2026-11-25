@@ -2524,9 +2524,12 @@ static void init_context(struct ie_context *ctx,
 			ctx->is_vht_cap = true;
 			break;
 		case EID_EXTENSION:
+			if (pos[1] < 1)
+				break;
 			switch (pos[2]) {
 			case EID_EXT_HE_CAPABILITY:
-				ctx->he_cap = pos + 3;
+				if (pos[1] - 1 >= ext_printers[EID_EXT_HE_CAPABILITY].minlen)
+					ctx->he_cap = pos + 3;
 				break;
 			}
 			break;
